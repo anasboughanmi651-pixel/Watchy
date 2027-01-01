@@ -5,8 +5,14 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: jellyfin-web-master
     steps:
       - uses: actions/checkout@v7
+      - name: Unzip project
+        working-directory: .
+        run: unzip -q -o watchy-android.zip
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -14,16 +20,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: npm ci
+      - name: Install
+        run: npx -y npm@11.6.0 ci --no-audit --no-fund
       - run: npm run build:production
-      - working-directory: mobile
+      - working-directory: jellyfin-web-master/mobile
         run: |
           npm install --no-audit --no-fund
           npx cap add android
           npx capacitor-assets generate --android --iconBackgroundColor '#1b1a1b' --splashBackgroundColor '#121112' --splashBackgroundColorDark '#121112'
-      - working-directory: mobile/android
+      - working-directory: jellyfin-web-master/mobile/android
         run: ./gradlew assembleDebug
       - uses: actions/upload-artifact@v7
         with:
           name: Watchy-apk
-          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          path: jellyfin-web-master/mobile/android/app/build/outputs/apk/debug/app-debug.apk
